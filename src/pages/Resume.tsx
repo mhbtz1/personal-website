@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import Seo from '../components/Seo'
+import RequestForResume from '../components/RequestForResume'
 import { seoForPath } from '../lib/seo'
 import { EDUCATION, EXPERIENCE, period } from '../data/experience'
 import { PROFILE } from '../data/profile'
@@ -10,16 +12,25 @@ import '../css/resume.css'
  * the eye can run down the timeline without reading every entry.
  */
 export default function Resume() {
+  const [requestOpen, setRequestOpen] = useState(false)
+
   return (
     <div className="page">
       <Seo {...seoForPath('/resume')} />
 
       <div className="resume-head">
         <h1 className="page-title">Resume</h1>
-        <a className="btn" href={PROFILE.resumePdf} target="_blank" rel="noopener noreferrer">
-          PDF &#8599;
-        </a>
+        <button type="button" className="btn" onClick={() => setRequestOpen(true)}>
+          Request PDF
+        </button>
       </div>
+
+      <RequestForResume
+        open={requestOpen}
+        onClose={() => setRequestOpen(false)}
+        recipient={PROFILE.contactEmail}
+        ownerName={PROFILE.name}
+      />
 
       <section className="resume-section" aria-labelledby="experience-heading">
         <h2 className="chrome resume-section-label" id="experience-heading">
