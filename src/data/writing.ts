@@ -8,6 +8,8 @@ export interface WritingEntry {
   venue?: string
   abstract?: string
   readingMinutes?: number
+  /** Emitted as RSS <category> so readers can filter, e.g. by "inference". */
+  tags?: string[]
 }
 
 /** Dates are decoded from the LinkedIn activity id (upper bits are a ms timestamp). */
@@ -45,6 +47,7 @@ export const WRITING: WritingEntry[] = [
     href: `/posts/${post.slug}`,
     abstract: post.abstract,
     readingMinutes: post.readingMinutes,
+    tags: post.tags,
   })),
   ...EXTERNAL,
 ].sort((a, b) => b.date.localeCompare(a.date))

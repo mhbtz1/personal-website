@@ -14,6 +14,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buildRobots, buildRss, buildSitemap } from './feeds.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = join(root, 'dist')
@@ -93,69 +94,11 @@ for (const [from, to] of Object.entries(REDIRECTS)) {
    Feed, sitemap, robots
    -------------------------------------------------------------------------- */
 
-function xmlEscape(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;')
-}
-
-/** RFC 822, which is what RSS 2.0 requires — not ISO 8601. */
-function rfc822(isoDate) {
-  return new Date(`${isoDate}T00:00:00Z`).toUTCString()
-}
-
 const items = feedItems()
 
-const rss = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>${xmlEscape(SITE_NAME)}</title>
-    <link>${SITE_URL}/</link>
-    <description>Essays and notes on systems, ML infrastructure, and building with agents.</description>
-    <language>en</language>
-    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
-${items
-  .map(
-    (item) => `    <item>
-      <title>${xmlEscape(item.title)}</title>
-      <link>${SITE_URL}/posts/${item.slug}</link>
-      <guid isPermaLink="true">${SITE_URL}/posts/${item.slug}</guid>
-      <pubDate>${rfc822(item.date)}</pubDate>
-      <description>${xmlEscape(item.abstract)}</description>
-    </item>`,
-  )
-  .join('\n')}
-  </channel>
-</rss>
-`
-await writeFile(join(distDir, 'rss.xml'), rss, 'utf8')
-
-const postDates = new Map(items.map((item) => [`/posts/${item.slug}`, item.date]))
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths
-  .map((path) => {
-    const lastmod = postDates.get(path)
-    return `  <url>
-    <loc>${SITE_URL}${path === '/' ? '/' : path}</loc>${
-      lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''
-    }
-  </url>`
-  })
-  .join('\n')}
-</urlset>
-`
-await writeFile(join(distDir, 'sitemap.xml'), sitemap, 'utf8')
-
-const robots = `User-agent: *
-Allow: /
-
-Sitemap: ${SITE_URL}/sitemap.xml
-`
-await writeFile(join(distDir, 'robots.txt'), robots, 'utf8')
+await writeFile(join(distDir, 'rss.xml'), buildRss({ items, siteName: SITE_NAME, siteUrl: SITE_URL }), 'utf8')
+await writeFile(join(distDir, 'sitemap.xml'), buildSitemap({ items, paths, siteUrl: SITE_URL }), 'utf8')
+await writeFile(join(distDir, 'robots.txt'), buildRobots({ siteUrl: SITE_URL }), 'utf8')
 
 console.log(`  rss.xml (${items.length} item${items.length === 1 ? '' : 's'})`)
 console.log('  sitemap.xml')

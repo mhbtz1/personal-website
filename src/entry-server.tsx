@@ -1,20 +1,32 @@
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
 import { AppRoutes } from './App'
-import { getPost, posts, preloadBody } from './lib/posts'
+import { getPost, preloadBody } from './lib/posts'
+import { WRITING } from './data/writing'
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE, fullTitle, seoForPath } from './lib/seo'
 
 export { prerenderPaths } from './lib/seo'
 export { SITE_NAME, SITE_URL }
 
-/** Post data the feed and sitemap generators need, without importing MDX. */
+/**
+ * Everything on /writing, newest first: on-site posts and off-site pieces alike,
+ * so the feed and the page can never disagree. Feed readers notify on a guid
+ * they haven't seen, so a guid must never change once published: it is the
+ * absolute URL of the piece.
+ */
 export function feedItems() {
-  return posts.map((post) => ({
-    slug: post.slug,
-    title: post.title,
-    abstract: post.abstract,
-    date: post.date,
-  }))
+  return WRITING.map((entry) => {
+    const url = entry.href.startsWith('http') ? entry.href : `${SITE_URL}${entry.href}`
+    return {
+      title: entry.title,
+      url,
+      /** Site-relative path for on-site posts (used for sitemap lastmod). */
+      path: entry.href.startsWith('/') ? entry.href : undefined,
+      date: entry.date,
+      summary: entry.abstract ?? (entry.venue ? `Published on ${entry.venue}.` : ''),
+      tags: entry.tags ?? [],
+    }
+  })
 }
 
 function escapeHtml(value: string): string {
