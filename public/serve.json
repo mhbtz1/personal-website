@@ -19,12 +19,41 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "rss.xml",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, s-maxage=300, must-revalidate"
+        }
+      ]
     }
   ],
   "redirects": [
     {
       "source": "/",
       "destination": "/about",
+      "type": 301
+    },
+    {
+      "source": "/Matthew_Habtezgi.pdf",
+      "destination": "/resume",
+      "type": 301
+    },
+    {
+      "source": "/MMH-09162024.pdf",
+      "destination": "/resume",
+      "type": 301
+    },
+    {
+      "source": "/MMH_060824.pdf",
+      "destination": "/resume",
+      "type": 301
+    },
+    {
+      "source": "/MMH_082424.pdf",
+      "destination": "/resume",
       "type": 301
     }
   ]
